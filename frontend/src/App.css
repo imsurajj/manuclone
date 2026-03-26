@@ -91,6 +91,46 @@
     background: rgba(0, 0, 0, 0.15);
 }
 
+/* Sidebar link hover shift */
+.sidebar-link {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar-link:hover {
+    transform: translateX(3px);
+}
+
+.sidebar-link:active {
+    transform: translateX(1px);
+}
+
+/* Upgrade card shimmer */
+.upgrade-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        rgba(139, 92, 246, 0.03) 60deg,
+        transparent 120deg,
+        rgba(34, 211, 154, 0.03) 180deg,
+        transparent 240deg,
+        rgba(139, 92, 246, 0.03) 300deg,
+        transparent 360deg
+    );
+    animation: rotateBg 15s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes rotateBg {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
 /* Smooth transitions for interactive elements */
 button, a, input {
     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
