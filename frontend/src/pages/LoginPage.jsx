@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import ManusLogo from '../components/ManusLogo';
+import ManusLogo, { ManusWordmark } from '../components/ManusLogo';
 
 const LoginPage = () => {
   const navigate = useNavigate();
@@ -68,16 +68,16 @@ const LoginPage = () => {
 
       {/* Top left logo */}
       <div className="relative z-10 px-6 py-5">
-        <div className="flex items-center gap-2">
-          <ManusLogo size={28} className="text-white" />
-          <span className="text-white font-semibold text-xl">manus</span>
+        <div className="flex items-center gap-0.5">
+          <ManusLogo size={28} color="white" />
+          <ManusWordmark height={28} color="white" />
         </div>
       </div>
 
       {/* Center content */}
       <div className="relative z-10 flex flex-col items-center justify-center px-4 pt-4 pb-20">
         {/* Large logo */}
-        <ManusLogo size={80} className="text-white mb-8" />
+        <ManusLogo size={80} color="white" className="mb-8" />
 
         {/* Heading */}
         <h1 className="text-white text-3xl md:text-4xl font-serif italic mb-2 text-center">

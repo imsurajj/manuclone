@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import Sidebar from '../components/Sidebar';
 import ChatInput from '../components/ChatInput';
 import { mockUser, mockQuickActions, mockToolIntegrations } from '../data/mock';
-import ManusLogo from '../components/ManusLogo';
+import ManusLogo, { ManusWordmark } from '../components/ManusLogo';
 import {
   Bell,
   Sparkles,

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { mockTasks } from '../data/mock';
-import ManusLogo from './ManusLogo';
+import ManusLogo, { ManusWordmark } from './ManusLogo';
 import {
   PenSquare,
   Settings,
@@ -51,9 +51,9 @@ const Sidebar = ({ collapsed, onToggle }) => {
     <div className="flex flex-col h-full">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-4">
-        <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate('/app')}>
-          <ManusLogo size={24} className="text-white" />
-          {!collapsed && <span className="text-white font-semibold text-lg">manus</span>}
+        <div className="flex items-center gap-0.5 cursor-pointer" onClick={() => navigate('/app')}>
+          <ManusLogo size={22} color="white" />
+          {!collapsed && <ManusWordmark height={22} color="white" />}
         </div>
         <button
           onClick={onToggle}
@@ -151,9 +151,12 @@ const Sidebar = ({ collapsed, onToggle }) => {
             <Users size={18} />
           </button>
           {!collapsed && (
-            <span className="ml-auto text-xs text-gray-500 flex items-center gap-1">
-              from <svg width="16" height="10" viewBox="0 0 512 256" className="inline-block ml-0.5"><path d="M115.4 45.7C94.3 22.2 64.4 6 34 6 15.2 6 0 21.4 0 40.5v175C0 234.8 15.2 250 34 250c30.4 0 60.3-16.2 81.4-39.7l139.2-165c13.8-15.3 33.2-25.3 54.4-25.3 18.8 0 34 15.2 34 34.5v0c0 19.3-15.2 34.5-34 34.5-21.2 0-40.6 10-54.4 25.3L115.4 45.7z" fill="#888"/><path d="M396.6 210.3c21.1 23.5 51 39.7 81.4 39.7 18.8 0 34-15.2 34-34.5v-175C512 21.2 496.8 6 478 6c-30.4 0-60.3 16.2-81.4 39.7L257.4 210.3c-13.8 15.3-33.2 25.3-54.4 25.3-18.8 0-34-15.2-34-34.5v0c0-19.3 15.2-34.5 34-34.5 21.2 0 40.6-10 54.4-25.3L396.6 210.3z" fill="#888"/></svg>
-              <span className="font-semibold text-gray-400">Meta</span>
+            <span className="ml-auto text-xs text-gray-500 flex items-center gap-1.5">
+              from
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 7" fill="none" height="10">
+                <path d="M25.859 0c-.864 0-1.54.65-2.15 1.477C22.869.407 22.168 0 21.327 0c-1.713 0-3.026 2.231-3.026 4.591 0 1.477.715 2.409 1.911 2.409.862 0 1.481-.407 2.582-2.332l.456-.811c.11.177.227.371.351.577l.516.869c1.007 1.685 1.568 2.255 2.582 2.255 1.166 0 1.816-.944 1.816-2.453C28.834 2.075 27.49 0 25.859 0zm-3.904 4.147c-.893 1.4-1.201 1.713-1.698 1.713s-.815-.449-.815-1.25c0-1.713.855-3.465 1.874-3.465.551 0 1.012.318 1.72 1.33-.671 1.028-1.077 1.672-1.077 1.672h-.004zm3.372-.178l-.617-1.03a9.91 9.91 0 00-.481-.75C24.784 1.33 25.245.902 25.789.902c1.135 0 2.042 1.67 2.042 3.722 0 .783-.257 1.236-.788 1.236s-.745-.336-1.71-1.896l.004.005z" fill="#888"/>
+              </svg>
+              <span className="font-medium text-gray-400">Meta</span>
             </span>
           )}
         </div>
