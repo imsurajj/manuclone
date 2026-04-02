@@ -1,31 +1,30 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { mockTasks } from '../data/mock';
+import { deleteChatSession, getStoredTasks } from '../lib/chat-store';
 import ManusLogo, { ManusWordmark } from './ManusLogo';
 import {
   PenSquare,
   Settings,
   Search,
   BookOpen,
+  Database,
+  Plug,
   Plus,
   FolderPlus,
-  Sparkles,
-  Globe,
-  FileText,
   PanelLeftClose,
   PanelLeftOpen,
   SlidersHorizontal,
   Menu,
   X,
   ChevronDown,
-  Zap
+  Zap,
+  Trash2,
+  MoreHorizontal,
+  Crown,
+  Sparkles,
+  ArrowUpRight,
+  X as CloseIcon
 } from 'lucide-react';
-
-const taskIcons = {
-  sparkles: Sparkles,
-  globe: Globe,
-  file: FileText
-};
 
 const StaggeredItem = ({ children, index, isVisible, className = '' }) => (
   <div
@@ -48,42 +47,106 @@ const Sidebar = ({ collapsed, onToggle }) => {
   const [tasksOpen, setTasksOpen] = useState(true);
   const [projectsVisible, setProjectsVisible] = useState(true);
   const [tasksVisible, setTasksVisible] = useState(true);
+  const [taskHistory, setTaskHistory] = useState([]);
+  const [openTaskMenuId, setOpenTaskMenuId] = useState(null);
+  const [upgradeDismissed, setUpgradeDismissed] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return window.localStorage.getItem('manus.sidebarUpgradeDismissed') === 'true';
+  });
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    const syncTasks = () => {
+      const storedTasks = getStoredTasks();
+      setTaskHistory(storedTasks);
+    };
+
+    syncTasks();
+    window.addEventListener('storage', syncTasks);
+    window.addEventListener('focus', syncTasks);
+
+    return () => {
+      window.removeEventListener('storage', syncTasks);
+      window.removeEventListener('focus', syncTasks);
+    };
+  }, [location.pathname]);
 
   useEffect(() => {
     if (projectsOpen) {
       const t = setTimeout(() => setProjectsVisible(true), 50);
       return () => clearTimeout(t);
-    } else {
-      setProjectsVisible(false);
     }
+
+    setProjectsVisible(false);
   }, [projectsOpen]);
 
   useEffect(() => {
     if (tasksOpen) {
       const t = setTimeout(() => setTasksVisible(true), 50);
       return () => clearTimeout(t);
-    } else {
-      setTasksVisible(false);
     }
+
+    setTasksVisible(false);
   }, [tasksOpen]);
 
+  useEffect(() => {
+    const handleOutsideClick = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setOpenTaskMenuId(null);
+      }
+    };
+
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
+
   const navItems = [
-    { label: 'New task', icon: PenSquare, path: '/app', active: location.pathname === '/app' },
+    { label: 'New task', icon: PenSquare, path: '/app/agents', active: location.pathname === '/app' },
     { label: 'Agents', icon: Settings, path: '/app/agents', active: location.pathname === '/app/agents' },
+    { label: 'Memory', icon: Database, path: '/app/memory', active: location.pathname === '/app/memory' },
+    { label: 'Integrations', icon: Plug, path: '/app/integrations', active: location.pathname === '/app/integrations' },
     { label: 'Search', icon: Search, path: '#' },
     { label: 'Library', icon: BookOpen, path: '#' }
   ];
 
-  const handleNavClick = (path) => {
+  const handleNavClick = (path, label) => {
     if (path !== '#') {
-      navigate(path);
+      if (label === 'New task') {
+        navigate(path, { state: { freshChat: true, freshChatKey: Date.now() } });
+      } else {
+        navigate(path);
+      }
     }
     setMobileOpen(false);
   };
 
+  const handleDeleteTask = (event, taskId) => {
+    event.stopPropagation();
+    deleteChatSession(taskId);
+    setTaskHistory(getStoredTasks());
+    setOpenTaskMenuId(null);
+
+    if (location.state?.chatId === taskId) {
+      navigate('/app/agents', { state: { freshChat: true, freshChatKey: Date.now() } });
+    }
+  };
+
+  const handleOpenTask = (event, taskId) => {
+    event.stopPropagation();
+    setOpenTaskMenuId(null);
+    navigate('/app/agents', { state: { chatId: taskId } });
+    setMobileOpen(false);
+  };
+
+  const handleDismissUpgrade = () => {
+    setUpgradeDismissed(true);
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem('manus.sidebarUpgradeDismissed', 'true');
+    }
+  };
+
   const SidebarContent = () => (
     <div className="flex flex-col h-full">
-      {/* Header */}
       <div className="flex items-center justify-between px-3 py-3">
         <div className="flex items-center gap-0.5 cursor-pointer" onClick={() => navigate('/app')}>
           <ManusLogo size={20} color="white" />
@@ -103,14 +166,13 @@ const Sidebar = ({ collapsed, onToggle }) => {
         </button>
       </div>
 
-      {/* Navigation */}
       <nav className="px-2 space-y-0.5 mt-1">
         {navItems.map((item) => {
           const Icon = item.icon;
           return (
             <button
               key={item.label}
-              onClick={() => handleNavClick(item.path)}
+              onClick={() => handleNavClick(item.path, item.label)}
               className={`sidebar-link w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] transition-all duration-200 ${
                 item.active
                   ? 'bg-[#2a2a2e] text-white'
@@ -124,7 +186,6 @@ const Sidebar = ({ collapsed, onToggle }) => {
         })}
       </nav>
 
-      {/* Projects Section */}
       {!collapsed && (
         <div className="px-3 mt-5">
           <button
@@ -151,7 +212,6 @@ const Sidebar = ({ collapsed, onToggle }) => {
         </div>
       )}
 
-      {/* All Tasks */}
       {!collapsed && (
         <div className="px-3 mt-3 flex-1 overflow-y-auto min-h-0">
           <button
@@ -168,81 +228,127 @@ const Sidebar = ({ collapsed, onToggle }) => {
             </div>
           </button>
           <div className={`space-y-0.5 overflow-hidden transition-all duration-300 ease-in-out ${tasksOpen ? 'max-h-[500px]' : 'max-h-0'}`}>
-            {mockTasks.map((task, idx) => {
-              const Icon = taskIcons[task.icon] || FileText;
-              return (
-                <StaggeredItem key={task.id} index={idx} isVisible={tasksVisible}>
-                  <button
-                    className="sidebar-link w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] text-gray-400 hover:text-white hover:bg-[#2a2a2e]/50 hover:translate-x-[3px] transition-all duration-200 text-left group"
-                  >
-                    {task.status === 'running' ? (
-                      <Sparkles size={14} className="text-yellow-500 animate-pulse flex-shrink-0" />
-                    ) : (
-                      <Icon size={14} className="flex-shrink-0 group-hover:scale-110 transition-transform duration-200" strokeWidth={1.8} />
+            {taskHistory.map((task, idx) => (
+              <StaggeredItem key={task.id} index={idx} isVisible={tasksVisible}>
+                <button
+                  onClick={() => {
+                    navigate('/app/agents', { state: { chatId: task.id } });
+                    setMobileOpen(false);
+                  }}
+                  className="sidebar-link relative w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[13px] text-gray-400 hover:text-white hover:bg-[#2a2a2e]/50 hover:translate-x-[3px] transition-all duration-200 text-left group"
+                >
+                  <span className="truncate flex-1">{task.title}</span>
+                  <div className="flex items-center gap-0.5 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity duration-150">
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setOpenTaskMenuId((current) => (current === task.id ? null : task.id));
+                      }}
+                      className="p-1 rounded-md text-gray-500 hover:text-white hover:bg-[#34343a] transition-colors"
+                      aria-label="More chat options"
+                    >
+                      <MoreHorizontal size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(event) => handleDeleteTask(event, task.id)}
+                      className="p-1 rounded-md text-gray-500 hover:text-red-300 hover:bg-[#34343a] transition-colors"
+                      aria-label="Delete chat"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                    {openTaskMenuId === task.id && (
+                      <div
+                        ref={menuRef}
+                        className="absolute right-2 top-[calc(100%+6px)] z-20 min-w-[140px] overflow-hidden rounded-xl border border-[#34343a] bg-[#202025] py-1 shadow-[0_14px_34px_rgba(0,0,0,0.38)]"
+                      >
+                        <button
+                          type="button"
+                          onClick={(event) => handleOpenTask(event, task.id)}
+                          className="flex w-full items-center justify-between px-3 py-2 text-left text-[12px] text-gray-300 transition-colors hover:bg-[#2a2a30] hover:text-white"
+                        >
+                          <span>Open chat</span>
+                          <ArrowUpRight size={12} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(event) => handleDeleteTask(event, task.id)}
+                          className="flex w-full items-center justify-between px-3 py-2 text-left text-[12px] text-gray-300 transition-colors hover:bg-[#2a2a30] hover:text-red-300"
+                        >
+                          <span>Delete</span>
+                          <Trash2 size={12} />
+                        </button>
+                      </div>
                     )}
-                    <span className="truncate">{task.title}</span>
-                  </button>
-                </StaggeredItem>
-              );
-            })}
+                </button>
+              </StaggeredItem>
+            ))}
+            {!taskHistory.length && (
+              <div className="px-2.5 py-3 text-[12px] text-gray-500">
+                No chats yet
+              </div>
+            )}
           </div>
         </div>
       )}
 
-      {/* Bottom - Premium Upgrade Card */}
       <div className="mt-auto px-3 pb-3">
-        {!collapsed ? (
-          <div className="upgrade-card relative overflow-hidden rounded-xl p-3 border border-[#3a3a3e]/30">
-            {/* Gradient mesh background */}
-            <div className="absolute inset-0 bg-gradient-to-br from-[#2d1f4e] via-[#1a2744] to-[#1e3a2f] opacity-90" />
-            <div className="absolute inset-0" style={{
-              backgroundImage: 'radial-gradient(circle at 20% 30%, rgba(139, 92, 246, 0.15) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(34, 211, 154, 0.1) 0%, transparent 50%)',
-            }} />
-            {/* Noise texture overlay */}
-            <div className="absolute inset-0 opacity-[0.03]" style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
-            }} />
-            {/* Shimmer line */}
-            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-            
-            <div className="relative z-10">
-              <div className="flex items-center justify-between mb-2.5">
-                <div className="flex items-center gap-1.5">
-                  <Zap size={14} className="text-purple-300" />
-                  <span className="text-white text-sm font-semibold">Free Plan</span>
-                </div>
-                <button className="bg-white/90 hover:bg-white text-[#1a1a1a] text-[11px] font-semibold px-3 py-1 rounded-full transition-all duration-200 hover:shadow-lg hover:shadow-purple-500/10">
+        {!collapsed && !upgradeDismissed ? (
+          <div className="rounded-2xl border border-[#2d2d33] bg-[#202025] px-3 py-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-gray-400">
+                  <Crown size={11} className="text-amber-300" />
                   Upgrade
-                </button>
+                </div>
+                <p className="mt-2 text-[12px] leading-5 text-gray-300">
+                  Free plan with 300 daily credits.
+                </p>
+                <p className="mt-1 text-[11px] text-gray-500">
+                  Upgrade for higher limits and priority access.
+                </p>
               </div>
-              <div className="flex items-center justify-between">
+              <button
+                type="button"
+                onClick={handleDismissUpgrade}
+                className="rounded-md p-1 text-gray-500 transition-colors hover:bg-[#2a2a30] hover:text-white"
+                aria-label="Dismiss upgrade"
+              >
+                <CloseIcon size={12} />
+              </button>
+            </div>
+
+            <div className="mt-3">
+              <div className="flex items-center justify-between text-[11px] text-gray-400">
                 <div className="flex items-center gap-1.5">
-                  <Sparkles size={11} className="text-gray-300" />
-                  <span className="text-gray-300 text-[11px]">Daily credits</span>
+                  <Sparkles size={11} />
+                  <span>Credits</span>
                 </div>
-                <div className="flex items-center gap-1">
-                  <span className="text-white text-[12px] font-medium">300</span>
-                  <span className="text-gray-500 text-[11px]">/ 300</span>
-                </div>
+                <span className="font-medium text-white">300 / 300</span>
               </div>
-              {/* Progress bar */}
-              <div className="mt-2 h-1 bg-white/10 rounded-full overflow-hidden">
-                <div className="h-full w-full bg-gradient-to-r from-purple-400 to-emerald-400 rounded-full" />
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#2b2b31]">
+                <div className="h-full w-full rounded-full bg-gradient-to-r from-[#8ea3ff] to-[#67e8f9]" />
               </div>
             </div>
+
+            <button className="group mt-3 inline-flex items-center gap-1 text-[12px] font-medium text-white transition-colors hover:text-[#dbe5ff]">
+              <span>See plans</span>
+              <ArrowUpRight size={12} className="transition-transform duration-200 group-hover:rotate-45" />
+            </button>
           </div>
-        ) : (
+        ) : collapsed && !upgradeDismissed ? (
           <button className="w-full flex items-center justify-center p-2 rounded-lg hover:bg-[#2a2a2e] transition-colors">
             <Zap size={16} className="text-purple-400" />
           </button>
-        )}
+        ) : null}
       </div>
     </div>
   );
 
   return (
     <>
-      {/* Mobile hamburger */}
       <button
         onClick={() => setMobileOpen(true)}
         className="fixed top-4 left-4 z-50 lg:hidden text-gray-400 hover:text-white bg-[#1e1e22] p-2 rounded-lg"
@@ -250,7 +356,6 @@ const Sidebar = ({ collapsed, onToggle }) => {
         <Menu size={18} />
       </button>
 
-      {/* Mobile overlay */}
       {mobileOpen && (
         <div
           className="fixed inset-0 bg-black/50 z-40 lg:hidden backdrop-blur-sm"
@@ -258,7 +363,6 @@ const Sidebar = ({ collapsed, onToggle }) => {
         />
       )}
 
-      {/* Mobile sidebar */}
       <aside
         className={`fixed top-0 left-0 h-full z-50 bg-[#1a1a1e] border-r border-[#2a2a2e] transition-transform duration-300 ease-out lg:hidden ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
@@ -268,7 +372,6 @@ const Sidebar = ({ collapsed, onToggle }) => {
         <SidebarContent />
       </aside>
 
-      {/* Desktop sidebar */}
       <aside
         className="hidden lg:flex flex-col h-full bg-[#1a1a1e] border-r border-[#2a2a2e] transition-all duration-300 flex-shrink-0"
         style={{ width: collapsed ? '56px' : '240px' }}

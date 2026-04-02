@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Laptop, Plus, ArrowUp } from 'lucide-react';
+import { ArrowRight, Laptop } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import ChatInput from '../components/ChatInput';
 
 const LandingPage = () => {
   const navigate = useNavigate();
-  const [inputValue, setInputValue] = useState('');
 
   const quickActions = [
     {
@@ -45,58 +45,31 @@ const LandingPage = () => {
     <div className="min-h-screen bg-[linear-gradient(180deg,#F3F3F3_0%,#EDEDED_100%)] flex flex-col">
       <Navbar />
 
-      {/* Meta Banner */}
       <div className="w-full bg-white/40 flex items-center justify-center px-6 py-3">
         <a href="#" className="flex items-center gap-1 hover:opacity-80 transition-opacity">
           <p className="text-sm font-medium text-[#1a1a1a] text-center">
-            Manus is now part of Meta — bringing AI to businesses worldwide
+            Manus is now part of Meta, bringing AI to businesses worldwide
           </p>
           <ArrowRight size={16} className="text-[#999] flex-shrink-0" />
         </a>
       </div>
 
-      {/* Hero Section */}
       <div className="flex-1 flex flex-col items-center px-4 sm:px-6">
         <div className="w-full max-w-[768px] mt-[18vh]">
-          <div className="relative w-full flex flex-col items-center gap-10">
-            <h1 className="text-[#1a1a1a] text-center font-serif text-3xl sm:text-4xl mb-8 animate-fadeIn">
-              What can I do for you?
+          <div className="relative w-full flex flex-col items-center gap-6">
+            <h1 className="text-[#1a1a1a] text-center font-serif text-3xl sm:text-4xl mb-4 animate-fadeIn">
+              What can I help you create?
             </h1>
           </div>
 
-          {/* Chat Input */}
           <div className="flex flex-col gap-1 w-full">
-            <div className="flex flex-col gap-3 rounded-[22px] bg-white py-3 shadow-[0px_12px_32px_0px_rgba(0,0,0,0.02)] border border-black/8">
-              <div className="overflow-auto px-4 min-h-[46px] w-full">
-                <textarea
-                  value={inputValue}
-                  onChange={(e) => setInputValue(e.target.value)}
-                  placeholder="Assign a task or ask anything"
-                  rows={1}
-                  className="w-full bg-transparent text-[#1a1a1a] placeholder-[#999] resize-none outline-none text-[16px] leading-[26px] md:text-[18px] md:leading-[28px] py-1"
-                  style={{ minHeight: '36px' }}
-                />
-              </div>
-              <div className="flex gap-2 px-3 items-center">
-                <button className="rounded-full border border-[#e0e0e0] inline-flex items-center justify-center w-8 h-8 p-0 text-[#1a1a1a] hover:bg-[#f5f5f5] transition-colors">
-                  <Plus size={18} />
-                </button>
-                <div className="flex gap-2 ml-auto">
-                  <button
-                    onClick={() => navigate('/login')}
-                    className={`inline-flex items-center justify-center rounded-full p-0 w-8 h-8 min-w-0 transition-colors ${inputValue.trim()
-                      ? 'bg-[#1a1a1a] text-white hover:opacity-90'
-                      : 'bg-[#e8e8e8] text-[#999] cursor-not-allowed'
-                      }`}
-                  >
-                    <ArrowUp size={15} />
-                  </button>
-                </div>
-              </div>
-            </div>
+            <ChatInput
+              placeholder="Assign a task or ask anything"
+              onSend={() => navigate('/login')}
+              theme="light"
+            />
           </div>
 
-          {/* Quick Actions */}
           <div className="w-full mt-8 mb-16">
             <div className="flex flex-wrap justify-center items-center gap-2">
               {quickActions.map((action, idx) => (

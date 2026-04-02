@@ -4,6 +4,7 @@ import Sidebar from '../components/Sidebar';
 import ChatInput from '../components/ChatInput';
 import ModelSelector from '../components/ModelSelector';
 import { mockUser, mockQuickActions, mockToolIntegrations } from '../data/mock';
+import { createChatSession } from '../lib/chat-store';
 import ManusLogo, { ManusWordmark } from '../components/ManusLogo';
 import {
   Bell,
@@ -54,8 +55,8 @@ const Dashboard = () => {
   }, []);
 
   const handleSend = (msg) => {
-    // Navigate to agents page with initial message
-    navigate('/app/agents', { state: { initialMessage: msg } });
+    const chatId = createChatSession(msg);
+    navigate('/app/agents', { state: { initialMessage: msg, chatId } });
   };
 
   return (
@@ -221,26 +222,35 @@ const Dashboard = () => {
               What can I do for you?
             </h1>
 
-            <ChatInput placeholder="Assign a task or ask anything" onSend={handleSend} />
+            <div className="relative">
+              <ChatInput placeholder="Assign a task or ask anything" onSend={handleSend} />
 
-            {showIntegrations && (
-              <div className="flex items-center justify-between mt-3 px-2 animate-fadeIn" style={{ animationDelay: '200ms' }}>
-                <div className="flex items-center gap-2">
-                  <Link2 size={14} className="text-gray-500" />
-                  <span className="text-gray-500 text-xs">Connect your tools to Manus</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-1">
-                    {mockToolIntegrations.map((tool) => (
-                      <div key={tool.id} className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold hover:scale-125 transition-transform duration-200 cursor-pointer" style={{ backgroundColor: tool.color + '22', color: tool.color }}>{tool.name[0]}</div>
-                    ))}
+              {showIntegrations && (
+                <div className="mx-3 -mt-1.5 rounded-b-[22px] border border-t-0 border-[#3a3a3e] bg-[linear-gradient(180deg,rgba(42,42,46,0.96)_0%,rgba(34,34,38,0.98)_100%)] px-3 py-2.5 animate-fadeIn" style={{ animationDelay: '200ms' }}>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#34343a]">
+                        <Link2 size={13} className="text-gray-400" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[11px] font-medium text-gray-300">Connected tools</div>
+                        <div className="text-[10px] text-gray-500 truncate">Attach apps and files directly from the composer</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1">
+                        {mockToolIntegrations.map((tool) => (
+                          <div key={tool.id} className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold hover:scale-110 transition-transform duration-200 cursor-pointer border border-white/5" style={{ backgroundColor: tool.color + '22', color: tool.color }}>{tool.name[0]}</div>
+                        ))}
+                      </div>
+                      <button onClick={() => setShowIntegrations(false)} className="text-gray-500 hover:text-white transition-colors">
+                        <X size={13} />
+                      </button>
+                    </div>
                   </div>
-                  <button onClick={() => setShowIntegrations(false)} className="text-gray-500 hover:text-white transition-colors">
-                    <X size={14} />
-                  </button>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
 
             <div className="flex flex-wrap items-center justify-center gap-2 mt-6">
               {mockQuickActions.map((action, idx) => {

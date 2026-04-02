@@ -5,7 +5,7 @@ import { footerLinks } from '../data/mock';
 const Footer = () => {
     return (
         <footer className="bg-[#1a1a1a] w-full mt-auto">
-            <div className="max-w-[1080px] mx-auto py-24 px-6 space-y-12">
+            <div className="max-w-[1080px] mx-auto py-12 px-6 space-y-12">
                 <h2 className="text-white text-4xl italic font-serif leading-[44px]">
                     Less structure,<br /> more intelligence.
                 </h2>
