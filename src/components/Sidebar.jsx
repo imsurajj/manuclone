@@ -113,7 +113,7 @@ const Sidebar = ({
   }, []);
 
   const navItems = [
-    { label: 'New task', icon: PenSquare, path: '/app', active: location.pathname === '/app' },
+    { label: 'New task', icon: PenSquare, path: '/app' },
     { label: 'Search', icon: Search, path: '#' },
     { label: 'Library', icon: BookOpen, path: '#' }
   ];
@@ -180,15 +180,14 @@ const Sidebar = ({
       <nav className="px-2 space-y-0.5 mt-1">
         {navItems.map((item) => {
           const Icon = item.icon;
+          const isActive = location.pathname === item.path;
           return (
             <button
               key={item.label}
               onClick={() => handleNavClick(item.path, item.label)}
               className={`sidebar-link w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] transition-all duration-200 ${
-                item.active
-                  ? 'bg-[#2a2a2e] text-white'
-                  : 'text-gray-400 hover:text-white hover:bg-[#2a2a2e]/50 hover:translate-x-[3px]'
-              }`}
+                isActive ? 'text-white' : 'text-gray-400'
+              } hover:text-white hover:bg-[#2a2a2e]/50 hover:translate-x-[3px]`}
             >
               <Icon size={16} strokeWidth={1.8} />
               {!collapsed && <span>{item.label}</span>}
