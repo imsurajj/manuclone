@@ -3,8 +3,7 @@ import './App.css';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
-import Dashboard from './pages/Dashboard';
-import AgentsPage from './pages/AgentsPage';
+import ChatPage from './pages/ChatPage';
 import PricingPage from './pages/PricingPage';
 import FeaturesPage from './pages/FeaturesPage';
 import MemoryPage from './pages/MemoryPage';
@@ -23,8 +22,7 @@ function App() {
           <Route path="/integrations" element={<IntegrationsPage />} />
           <Route path="/pricing" element={<PricingPage />} />
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/app" element={<Dashboard />} />
-          <Route path="/app/agents" element={<AgentsPage />} />
+          <Route path="/app" element={<ChatPage />} />
           <Route path="/app/memory" element={<AppMemoryPage />} />
           <Route path="/app/integrations" element={<AppIntegrationsPage />} />
         </Routes>

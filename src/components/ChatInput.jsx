@@ -39,7 +39,8 @@ const ChatInput = ({
   onSend,
   variant = 'default',
   showToolbar = true,
-  theme = 'dark'
+  theme = 'dark',
+  children
 }) => {
   const [message, setMessage] = useState('');
   const [selectedFiles, setSelectedFiles] = useState([]);
@@ -111,7 +112,7 @@ const ChatInput = ({
         onChange={handleFilesSelected}
       />
 
-      <div className={`${isSmall ? 'px-4 pt-3 pb-1' : 'px-4 pt-3.5 pb-1.5'}`}>
+      <div className={`${isSmall ? 'px-4 pt-4 pb-1.5' : 'px-4 pt-3.5 pb-1.5'}`}>
         <textarea
           ref={textareaRef}
           value={message}
@@ -122,7 +123,7 @@ const ChatInput = ({
           className={`w-full bg-transparent resize-none outline-none ${
             styles.text
           } ${isSmall ? 'text-[13px] leading-5 placeholder:text-[13px]' : 'text-[15px] leading-6 placeholder:text-[15px]'}`}
-          style={{ minHeight: isSmall ? '24px' : '40px' }}
+          style={{ minHeight: isSmall ? '34px' : '40px' }}
         />
       </div>
 
@@ -151,7 +152,7 @@ const ChatInput = ({
       )}
 
       {showToolbar && (
-        <div className={`flex flex-wrap items-center justify-between gap-2 ${isSmall ? 'px-3 pb-2.5' : 'px-3 pb-3'}`}>
+        <div className={`flex flex-wrap items-center justify-between gap-2 ${isSmall ? 'px-3 pb-3' : 'px-3 pb-3'}`}>
           <div className="flex items-center gap-1">
             <div className="group relative">
               <button
@@ -193,6 +194,8 @@ const ChatInput = ({
           </div>
         </div>
       )}
+
+      {children}
     </div>
   );
 };

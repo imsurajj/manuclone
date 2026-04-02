@@ -46,16 +46,17 @@
 
 /* Dot grid background for login */
 .dot-grid-bg {
-    background-image: radial-gradient(circle, #444 1px, transparent 1px);
-    background-size: 24px 24px;
+    background-image:
+        radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.05) 1px, transparent 0);
+    background-size: 28px 28px;
 }
 
 /* Dot hover glow effect */
 .dot-hover-glow {
     background: radial-gradient(
         circle,
-        rgba(255, 255, 255, 0.06) 0%,
-        rgba(255, 255, 255, 0.02) 40%,
+        rgba(255, 255, 255, 0.04) 0%,
+        rgba(255, 255, 255, 0.015) 40%,
         transparent 70%
     );
     border-radius: 50%;

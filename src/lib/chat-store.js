@@ -19,6 +19,7 @@ const writeJson = (key, value) => {
 
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
+    window.dispatchEvent(new Event('manus-chat-store-updated'));
   } catch {
     // Ignore storage failures and keep UI usable.
   }

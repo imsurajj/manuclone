@@ -13,13 +13,14 @@ const LoginPage = () => {
 
   return (
     <div
-      className="h-screen bg-[#141416] relative overflow-hidden"
+      className="min-h-screen relative overflow-hidden bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.06),transparent_28%),linear-gradient(180deg,#151519_0%,#101114_100%)]"
       onMouseMove={(e) => {
         setHoveredDot({ x: e.clientX, y: e.clientY });
       }}
       onMouseLeave={() => setHoveredDot(null)}
     >
-      <div className="absolute inset-0 dot-grid-bg" />
+      <div className="absolute inset-0 dot-grid-bg opacity-50" />
+      <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-white/[0.04] to-transparent" />
 
       {hoveredDot && (
         <div
@@ -33,29 +34,26 @@ const LoginPage = () => {
         />
       )}
 
-      <div className="relative z-10 px-5 py-4">
+      <div className="relative z-10 px-5 py-5 sm:px-6">
         <div className="flex items-center gap-0.5">
           <ManusLogo size={24} color="white" />
           <ManusWordmark height={24} color="white" />
         </div>
       </div>
 
-      <div className="relative z-10 flex h-[calc(100vh-56px)] items-center justify-center px-4 pb-4">
-        <div className="w-full max-w-[420px] rounded-[28px] border border-[#2c2c31] bg-[#1a1a1d]/92 px-5 py-6 shadow-[0px_30px_80px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:px-6 sm:py-7">
-          <div className="flex flex-col items-center text-center">
-            <ManusLogo size={62} color="white" className="mb-5" />
-            <h1 className="text-white text-[28px] sm:text-[32px] leading-tight font-serif italic mb-2">
-              Sign in or sign up
-            </h1>
-            <p className="text-gray-500 text-sm sm:text-[15px] mb-7">
-              Start creating with Manus
-            </p>
-          </div>
+      <div className="relative z-10 mx-auto flex min-h-[calc(100vh-72px)] w-full max-w-[460px] items-center px-5 pb-8 sm:px-6">
+        <div className="w-full text-center">
+          <h1 className="text-3xl font-serif italic leading-tight text-white sm:text-4xl">
+            Welcome back
+          </h1>
+          <p className="mt-2 text-sm text-gray-400">
+            Sign in to continue.
+          </p>
 
-          <div className="space-y-3">
+          <div className="mt-8 space-y-3 text-left">
             <button
               onClick={handleContinue}
-              className="w-full flex items-center px-4 py-3 bg-[#242428] hover:bg-[#2c2c31] rounded-2xl transition-colors relative"
+              className="w-full flex items-center px-4 py-3 bg-white text-black hover:bg-gray-200 rounded-md transition-colors relative"
             >
               <span className="flex-shrink-0">
                 <svg width="20" height="20" viewBox="0 0 24 24">
@@ -65,18 +63,18 @@ const LoginPage = () => {
                   <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
                 </svg>
               </span>
-              <span className="flex-1 text-white text-[13px] sm:text-sm font-medium text-center">
+              <span className="flex-1 text-black text-[13px] sm:text-sm font-medium text-center">
                 Continue with Google
               </span>
-              <span className="absolute right-3 text-[10px] bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded-full">
+              <span className="absolute right-3 text-[10px] bg-black/5 text-black/60 px-2 py-0.5 rounded-full">
                 Last used
               </span>
             </button>
 
             <div className="flex items-center gap-4 py-1">
-              <div className="flex-1 border-t border-dashed border-gray-700" />
+              <div className="flex-1 border-t border-dashed border-white/10" />
               <span className="text-gray-500 text-xs">Or</span>
-              <div className="flex-1 border-t border-dashed border-gray-700" />
+              <div className="flex-1 border-t border-dashed border-white/10" />
             </div>
 
             <input
@@ -84,10 +82,10 @@ const LoginPage = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email address"
-              className="w-full px-4 py-3 bg-[#242428] border border-[#34343a] rounded-2xl text-white placeholder-gray-500 outline-none focus:border-gray-500 transition-colors text-[13px] sm:text-sm"
+              className="w-full px-4 py-3 bg-white/[0.04] border border-white/10 rounded-md text-white placeholder-gray-500 outline-none focus:border-white/20 transition-colors text-[13px] sm:text-sm"
             />
 
-            <div className="flex items-center gap-3 px-4 py-3 bg-[#242428] border border-[#34343a] rounded-2xl">
+            <div className="flex items-center gap-3 px-4 py-3 bg-white/[0.04] border border-white/10 rounded-md">
               <div className="w-[18px] h-[18px] border-2 border-gray-500 rounded" />
               <span className="text-gray-400 text-[13px] flex-1">Verify you are human</span>
               <div className="flex flex-col items-end">
@@ -98,7 +96,7 @@ const LoginPage = () => {
 
             <button
               onClick={handleContinue}
-              className="w-full py-3 bg-[#555] hover:bg-[#666] text-white rounded-2xl font-medium transition-colors text-[13px] sm:text-sm"
+              className="w-full py-3 bg-[#2d2d31] hover:bg-[#38383d] text-white rounded-md font-medium transition-colors text-[13px] sm:text-sm"
             >
               Continue
             </button>

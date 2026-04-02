@@ -1,14 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { deleteChatSession, getStoredTasks } from '../lib/chat-store';
 import ManusLogo, { ManusWordmark } from './ManusLogo';
 import {
   PenSquare,
-  Settings,
   Search,
   BookOpen,
-  Database,
-  Plug,
   Plus,
   FolderPlus,
   PanelLeftClose,
@@ -39,10 +36,21 @@ const StaggeredItem = ({ children, index, isVisible, className = '' }) => (
   </div>
 );
 
-const Sidebar = ({ collapsed, onToggle }) => {
+const Sidebar = ({
+  collapsed,
+  onToggle,
+  mobileOpen: controlledMobileOpen,
+  onMobileToggle,
+  showMobileToggle = true,
+  showDesktopToggle = true
+}) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const currentChatId = useMemo(() => {
+    const searchParams = new URLSearchParams(location.search);
+    return searchParams.get('chatId') || location.state?.chatId || null;
+  }, [location.search, location.state?.chatId]);
+  const [internalMobileOpen, setInternalMobileOpen] = useState(false);
   const [projectsOpen, setProjectsOpen] = useState(true);
   const [tasksOpen, setTasksOpen] = useState(true);
   const [projectsVisible, setProjectsVisible] = useState(true);
@@ -54,6 +62,8 @@ const Sidebar = ({ collapsed, onToggle }) => {
     return window.localStorage.getItem('manus.sidebarUpgradeDismissed') === 'true';
   });
   const menuRef = useRef(null);
+  const mobileOpen = controlledMobileOpen ?? internalMobileOpen;
+  const setMobileOpen = onMobileToggle ?? setInternalMobileOpen;
 
   useEffect(() => {
     const syncTasks = () => {
@@ -64,10 +74,12 @@ const Sidebar = ({ collapsed, onToggle }) => {
     syncTasks();
     window.addEventListener('storage', syncTasks);
     window.addEventListener('focus', syncTasks);
+    window.addEventListener('manus-chat-store-updated', syncTasks);
 
     return () => {
       window.removeEventListener('storage', syncTasks);
       window.removeEventListener('focus', syncTasks);
+      window.removeEventListener('manus-chat-store-updated', syncTasks);
     };
   }, [location.pathname]);
 
@@ -101,10 +113,7 @@ const Sidebar = ({ collapsed, onToggle }) => {
   }, []);
 
   const navItems = [
-    { label: 'New task', icon: PenSquare, path: '/app/agents', active: location.pathname === '/app' },
-    { label: 'Agents', icon: Settings, path: '/app/agents', active: location.pathname === '/app/agents' },
-    { label: 'Memory', icon: Database, path: '/app/memory', active: location.pathname === '/app/memory' },
-    { label: 'Integrations', icon: Plug, path: '/app/integrations', active: location.pathname === '/app/integrations' },
+    { label: 'New task', icon: PenSquare, path: '/app', active: location.pathname === '/app' },
     { label: 'Search', icon: Search, path: '#' },
     { label: 'Library', icon: BookOpen, path: '#' }
   ];
@@ -112,7 +121,7 @@ const Sidebar = ({ collapsed, onToggle }) => {
   const handleNavClick = (path, label) => {
     if (path !== '#') {
       if (label === 'New task') {
-        navigate(path, { state: { freshChat: true, freshChatKey: Date.now() } });
+        navigate('/app?fresh=1');
       } else {
         navigate(path);
       }
@@ -126,15 +135,15 @@ const Sidebar = ({ collapsed, onToggle }) => {
     setTaskHistory(getStoredTasks());
     setOpenTaskMenuId(null);
 
-    if (location.state?.chatId === taskId) {
-      navigate('/app/agents', { state: { freshChat: true, freshChatKey: Date.now() } });
+    if (currentChatId === taskId) {
+      navigate('/app?fresh=1');
     }
   };
 
   const handleOpenTask = (event, taskId) => {
     event.stopPropagation();
     setOpenTaskMenuId(null);
-    navigate('/app/agents', { state: { chatId: taskId } });
+    navigate(`/app?chatId=${taskId}`);
     setMobileOpen(false);
   };
 
@@ -152,12 +161,14 @@ const Sidebar = ({ collapsed, onToggle }) => {
           <ManusLogo size={20} color="white" />
           {!collapsed && <ManusWordmark height={20} color="white" />}
         </div>
-        <button
-          onClick={onToggle}
-          className="text-gray-500 hover:text-white transition-colors hidden lg:block p-1 rounded hover:bg-[#2a2a2e]"
-        >
-          {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
-        </button>
+        {showDesktopToggle && (
+          <button
+            onClick={onToggle}
+            className="text-gray-500 hover:text-white transition-colors hidden lg:block p-1 rounded hover:bg-[#2a2a2e]"
+          >
+            {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+          </button>
+        )}
         <button
           onClick={() => setMobileOpen(false)}
           className="text-gray-500 hover:text-white transition-colors lg:hidden"
@@ -186,7 +197,7 @@ const Sidebar = ({ collapsed, onToggle }) => {
         })}
       </nav>
 
-      {!collapsed && (
+      {/* {!collapsed && (
         <div className="px-3 mt-5">
           <button
             onClick={() => setProjectsOpen(!projectsOpen)}
@@ -210,7 +221,7 @@ const Sidebar = ({ collapsed, onToggle }) => {
             </StaggeredItem>
           </div>
         </div>
-      )}
+      )} */}
 
       {!collapsed && (
         <div className="px-3 mt-3 flex-1 overflow-y-auto min-h-0">
@@ -232,10 +243,14 @@ const Sidebar = ({ collapsed, onToggle }) => {
               <StaggeredItem key={task.id} index={idx} isVisible={tasksVisible}>
                 <button
                   onClick={() => {
-                    navigate('/app/agents', { state: { chatId: task.id } });
+                    navigate(`/app?chatId=${task.id}`);
                     setMobileOpen(false);
                   }}
-                  className="sidebar-link relative w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[13px] text-gray-400 hover:text-white hover:bg-[#2a2a2e]/50 hover:translate-x-[3px] transition-all duration-200 text-left group"
+                  className={`sidebar-link relative w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[13px] transition-all duration-200 text-left group ${
+                    currentChatId === task.id
+                      ? 'bg-[#2a2a2e] text-white'
+                      : 'text-gray-400 hover:text-white hover:bg-[#2a2a2e]/50 hover:translate-x-[3px]'
+                  }`}
                 >
                   <span className="truncate flex-1">{task.title}</span>
                   <div className="flex items-center gap-0.5 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity duration-150">
@@ -349,12 +364,16 @@ const Sidebar = ({ collapsed, onToggle }) => {
 
   return (
     <>
-      <button
-        onClick={() => setMobileOpen(true)}
-        className="fixed top-4 left-4 z-50 lg:hidden text-gray-400 hover:text-white bg-[#1e1e22] p-2 rounded-lg"
-      >
-        <Menu size={18} />
-      </button>
+      {showMobileToggle && (
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          className="fixed top-4 left-4 z-50 lg:hidden rounded-md border border-[#2f2f34] bg-[#1e1e22] p-2 text-gray-400 hover:text-white"
+          aria-label="Open sidebar"
+        >
+          <Menu size={18} />
+        </button>
+      )}
 
       {mobileOpen && (
         <div
