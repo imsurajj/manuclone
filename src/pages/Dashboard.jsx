@@ -60,15 +60,15 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="flex h-screen bg-[#1e1e22] overflow-hidden">
+    <div className="flex h-[100dvh] bg-[#1e1e22] overflow-hidden">
       <Sidebar
         collapsed={sidebarCollapsed}
         onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
       />
 
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
         {/* Top Bar */}
-        <header className="flex items-center justify-between px-4 md:px-6 py-2.5 border-b border-[#2a2a2e] flex-shrink-0">
+        <header className="z-20 flex flex-shrink-0 items-center justify-between border-b border-[#2a2a2e] bg-[#1e1e22]/95 px-4 py-2.5 backdrop-blur md:px-6">
           <div className="flex items-center gap-2 pl-10 lg:pl-0">
             <ModelSelector />
           </div>
@@ -216,7 +216,7 @@ const Dashboard = () => {
         </header>
 
         {/* Main Area */}
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
           <div className="max-w-2xl mx-auto px-4 pt-12 md:pt-20 pb-8">
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif italic text-white text-center mb-10 animate-fadeIn">
               What can I do for you?

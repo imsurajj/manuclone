@@ -140,14 +140,14 @@ const AgentsPage = () => {
   };
 
   return (
-    <div className="flex h-screen bg-[#1e1e22] overflow-hidden">
+    <div className="flex h-[100dvh] bg-[#1e1e22] overflow-hidden">
       <Sidebar
         collapsed={sidebarCollapsed}
         onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
       />
 
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <header className="flex items-center justify-between px-4 md:px-6 py-2.5 border-b border-[#2a2a2e] flex-shrink-0">
+      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+        <header className="z-20 flex flex-shrink-0 items-center justify-between border-b border-[#2a2a2e] bg-[#1e1e22]/95 px-4 py-2.5 backdrop-blur md:px-6">
           <div className="flex items-center gap-2 pl-10 lg:pl-0">
             <span className="text-white text-sm font-medium">Agents</span>
           </div>
@@ -164,7 +164,7 @@ const AgentsPage = () => {
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto px-4 md:px-8 py-6">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 md:px-8 md:py-6">
           <div className="max-w-3xl mx-auto space-y-6">
             {!messages.length && !isTyping && (
               <div className="pt-16 text-center">
@@ -207,7 +207,7 @@ const AgentsPage = () => {
           </div>
         </div>
 
-        <div className="px-4 md:px-8 pb-4">
+        <div className="z-20 flex-shrink-0 border-t border-[#2a2a2e] bg-[#1e1e22]/95 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] pt-3 backdrop-blur md:px-8 md:pb-4">
           <div className="max-w-3xl mx-auto">
             <ChatInput
               placeholder="Send message to Manus"

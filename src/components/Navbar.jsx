@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Menu, X, ChevronDown, ArrowUpRight } from 'lucide-react';
-import ManusLogo, { ManusWordmark } from './ManusLogo';
+import ManusLogo from './ManusLogo';
 
 const integrationGroups = [
   {
@@ -58,11 +58,11 @@ const Navbar = () => {
 
   return (
     <>
-      <nav className="sticky top-0 z-50 w-full bg-[#F3F3F3]/82 backdrop-blur-md">
+      <nav className="sticky top-0 z-50 w-full bg-[#F3F3F3]/82 text-[#1a1a1a] backdrop-blur-md">
         <div className="hidden md:flex max-w-[1080px] mx-auto w-full items-center justify-between py-3 px-6">
           <a href="/" className="flex items-center gap-0.5" aria-label="Home">
             <ManusLogo size={32} color="#1a1a1a" />
-            <ManusWordmark height={32} color="#1a1a1a" />
+            <span className="text-lg font-semibold tracking-[-0.04em] text-[#1a1a1a]">Noctra</span>
           </a>
 
           <div className="flex items-center h-full gap-5" role="navigation">
@@ -179,34 +179,34 @@ const Navbar = () => {
           <div className="flex items-center gap-2">
             <button
               onClick={() => navigate('/login')}
-              className="h-8 min-w-[64px] px-2 rounded-lg text-sm font-medium bg-[#1a1a1a] text-white hover:opacity-90 transition-opacity"
+              className="h-8 min-w-[64px] px-2 rounded-lg text-sm font-medium bg-[#1a1a1a] text-white transition-opacity hover:opacity-90"
             >
               Sign in
             </button>
             <button
               onClick={() => navigate('/login')}
-              className="h-8 min-w-[64px] px-2 rounded-lg text-sm font-medium border border-[#d0d0d0] text-[#1a1a1a] bg-transparent hover:bg-black/5 transition-colors"
+              className="h-8 min-w-[64px] px-2 rounded-lg border border-[#d0d0d0] bg-transparent text-sm font-medium text-[#1a1a1a] transition-colors hover:bg-black/5"
             >
               Sign up
             </button>
           </div>
         </div>
 
-        <div className="flex md:hidden max-w-[1080px] mx-auto w-full items-center justify-between py-3 px-6 relative z-50 bg-[#F3F3F3]">
+        <div className="relative z-50 mx-auto flex w-full max-w-[1080px] items-center justify-between bg-[#F3F3F3] px-6 py-3 md:hidden">
           <a href="/" className="flex items-center gap-0.5" aria-label="Home">
             <ManusLogo size={28} color="#1a1a1a" />
-            <ManusWordmark height={28} color="#1a1a1a" />
+            <span className="text-base font-semibold tracking-[-0.04em] text-[#1a1a1a]">Noctra</span>
           </a>
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate('/login')}
-              className="h-8 px-3 rounded-lg text-sm font-medium bg-[#1a1a1a] text-white hover:opacity-90 transition-opacity"
+              className="h-8 rounded-lg bg-[#1a1a1a] px-3 text-sm font-medium text-white transition-opacity hover:opacity-90"
             >
               Get Started
             </button>
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="relative w-8 h-8 flex justify-center items-center text-[#1a1a1a] hover:bg-black/5 rounded-md transition-colors"
+              className="relative flex h-8 w-8 items-center justify-center rounded-md text-[#1a1a1a] transition-colors hover:bg-black/5"
               aria-expanded={isMobileMenuOpen}
               aria-label="Toggle navigation"
             >
@@ -217,9 +217,9 @@ const Navbar = () => {
         </div>
 
         <div
-          className={`md:hidden absolute left-0 right-0 top-full bg-[#F3F3F3] z-50 border-t border-black/5 overflow-hidden transition-all duration-300 ease-in-out shadow-lg ${
-            isMobileMenuOpen ? 'max-h-[520px] opacity-100' : 'max-h-0 opacity-0 border-transparent'
-          }`}
+          className={`md:hidden absolute left-0 right-0 top-full z-50 overflow-hidden transition-all duration-300 ease-in-out shadow-lg ${
+            isMobileMenuOpen ? 'max-h-[560px] opacity-100' : 'max-h-0 opacity-0 border-transparent'
+          } border-t border-black/5 bg-[#F3F3F3] text-[#1a1a1a]`}
           role="menu"
         >
           <div className="flex flex-col p-6 gap-3">
@@ -229,7 +229,7 @@ const Navbar = () => {
                 closeMobileMenu();
                 navigate('/features');
               }}
-              className="text-left text-sm text-[#1a1a1a] hover:opacity-70 transition-opacity"
+              className="text-left text-sm text-[#1a1a1a] transition-opacity hover:opacity-70"
               role="menuitem"
             >
               Features
@@ -240,7 +240,7 @@ const Navbar = () => {
                 closeMobileMenu();
                 navigate('/memory');
               }}
-              className="text-left text-sm text-[#1a1a1a] hover:opacity-70 transition-opacity"
+              className="text-left text-sm text-[#1a1a1a] transition-opacity hover:opacity-70"
               role="menuitem"
             >
               Memory
@@ -249,7 +249,7 @@ const Navbar = () => {
             <button
               type="button"
               onClick={() => setIsMobileIntegrationsOpen((prev) => !prev)}
-              className="flex items-center justify-between text-sm text-[#1a1a1a] py-0.5"
+              className="flex items-center justify-between py-0.5 text-sm text-[#1a1a1a]"
             >
               <span>Integrations</span>
               <ChevronDown
@@ -273,7 +273,7 @@ const Navbar = () => {
                       closeMobileMenu();
                       navigate('/integrations');
                     }}
-                    className="rounded-lg py-0.5 pr-2 text-left text-[13px] text-[#555] transition-colors hover:text-[#1a1a1a]"
+                    className="rounded-lg py-0.5 pr-2 text-left text-[13px] text-[#666] transition-colors hover:text-[#1a1a1a]"
                   >
                     {item}
                   </button>
@@ -287,7 +287,7 @@ const Navbar = () => {
                 closeMobileMenu();
                 navigate('/integrations');
               }}
-              className="text-left text-sm text-[#1a1a1a] hover:opacity-70 transition-opacity"
+              className="text-left text-sm text-[#1a1a1a] transition-opacity hover:opacity-70"
               role="menuitem"
             >
               Integrations
@@ -298,7 +298,7 @@ const Navbar = () => {
                 closeMobileMenu();
                 navigate('/pricing');
               }}
-              className="text-left text-sm text-[#1a1a1a] hover:opacity-70 transition-opacity"
+              className="text-left text-sm text-[#1a1a1a] transition-opacity hover:opacity-70"
               role="menuitem"
             >
               Pricing
