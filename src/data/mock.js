@@ -88,8 +88,6 @@ export const mockAgentMessages = [
   }
 ];
 
-export const mockProjects = [];
-
 export const footerLinks = {
   product: [
     { label: "Pricing", href: "#" },
