@@ -1,103 +1,43 @@
 # ManuClone Project Setup
 
-This project consists of a React frontend and a FastAPI backend. Below are the complete instructions on how to set up, clean, and run both parts of the application.
+This repository now runs as a single React application from the repository root. The old `frontend` wrapper and unused FastAPI `backend` have been removed.
 
-## 1. Backend (Python / FastAPI)
+## Prerequisites
 
-The backend API is built using Python, FastAPI, and MongoDB.
+- Node.js 18+
+- A package manager such as `pnpm`, `npm`, or `yarn`
 
-### Prerequisites
-- Python 3.8+
-- A running MongoDB instance (local or remote)
+## Setup
 
-### Cleaning the Backend
-To clean out previous Python virtual environments or compile caches:
-- Delete the `.venv` or `venv` directory if it exists.
-- Delete any `__pycache__` directories.
-
-### Setup & Installation
-It is highly recommended to use a virtual environment before installing dependencies.
-
-1. **Navigate to the backend directory:**
-   ```powershell
-   cd backend
-   ```
-
-2. **Create a virtual environment:**
-   ```powershell
-   python -m venv .venv
-   ```
-
-3. **Activate the virtual environment:**
-   - On **Windows**:
-     ```powershell
-     .venv\Scripts\activate
-     ```
-   - On **macOS/Linux**:
-     ```bash
-     source .venv/bin/activate
-     ```
-
-4. **Install the dependencies:**
-   ```powershell
-   pip install -r requirements.txt
-   ```
-
-5. **Set up Environment Variables:**
-   Create a `.env` file inside the `backend` directory with the following variables:
-   ```env
-   MONGO_URL=mongodb://localhost:27017 # Or your actual MongoDB URI
-   DB_NAME=your_database_name
-   CORS_ORIGINS=http://localhost:3000  # Optional: Comma separated origins if different
-   ```
-
-### Running the Backend Server
-Make sure your virtual environment is still activated:
+Install dependencies from the repository root:
 
 ```powershell
-cd backend
-uvicorn server:app --reload
-```
-The API will start at `http://127.0.0.1:8000`. You can visit the interactive API documentation at `http://127.0.0.1:8000/docs`.
-
----
-
-## 2. Frontend (React App)
-
-The frontend is a React application built with `yarn` as the package manager.
-
-### Prerequisites
-- Node.js (v18+)
-- Yarn
-
-### Cleaning the Frontend
-To do a fresh setup, you might want to clear old dependencies and local builds:
-- Delete the `node_modules` folder.
-- Delete the `build` or `dist` folder.
-
-You can remove them manually or by running:
-```powershell
-# In the frontend directory
-Remove-Item -Recurse -Force node_modules
-Remove-Item -Recurse -Force build
+pnpm install
 ```
 
-### Setup & Installation
-1. **Navigate to the frontend directory:**
-   ```powershell
-   cd frontend
-   ```
+If you prefer npm or yarn, use the equivalent install command instead.
 
-2. **Install dependencies:**
-   ```powershell
-   yarn install
-   ```
+## Development
 
-### Running the Frontend Server
-To run the app in development mode:
+Run the app from the repository root:
 
 ```powershell
-cd frontend
-yarn start
+pnpm start
 ```
-This will start the React server and automatically open the application in your default browser at `http://localhost:3000`.
+
+The development server starts at `http://localhost:3000`.
+
+## Build
+
+Create a production build from the repository root:
+
+```powershell
+pnpm build
+```
+
+## Project Structure
+
+- `src` contains the application code
+- `public` contains static assets and the HTML shell
+- `plugins` contains the optional health-check plugin used by the CRACO setup
+- `tests` and `test_reports` contain repository-level test artifacts
