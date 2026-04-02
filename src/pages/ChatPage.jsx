@@ -6,6 +6,7 @@ import { appendChatMessage, createChatSession, getChatMessages, markChatComplete
 import ManusLogo from '../components/ManusLogo';
 import {
   Bell,
+  MoreHorizontal,
   ChevronDown,
   CreditCard,
   ArrowUpRight,
@@ -46,11 +47,16 @@ const ChatPage = () => {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [showMobileActions, setShowMobileActions] = useState(false);
+  const [showScrollToLatest, setShowScrollToLatest] = useState(false);
   const messagesEndRef = useRef(null);
+  const scrollContainerRef = useRef(null);
   const notificationsRef = useRef(null);
   const profileRef = useRef(null);
+  const mobileActionsRef = useRef(null);
   const initialHandled = useRef(false);
   const greetedChatIdsRef = useRef(new Set());
+  const shouldAutoScrollRef = useRef(true);
   const currentCredits = 300;
   const upgradePlans = [
     {
@@ -93,12 +99,31 @@ const ChatPage = () => {
     }
   ];
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  const scrollToBottom = (behavior = 'smooth') => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    container.scrollTo({
+      top: container.scrollHeight,
+      behavior
+    });
+  };
+
+  const updateScrollState = () => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    const distanceFromBottom = container.scrollHeight - container.scrollTop - container.clientHeight;
+    const nearBottom = distanceFromBottom < 120;
+    shouldAutoScrollRef.current = nearBottom;
+    setShowScrollToLatest(container.scrollHeight > container.clientHeight + 24 && !nearBottom);
   };
 
   useEffect(() => {
-    scrollToBottom();
+    if (shouldAutoScrollRef.current) {
+      scrollToBottom(messages.length ? 'smooth' : 'auto');
+    }
+    updateScrollState();
   }, [messages, isTyping]);
 
   useEffect(() => {
@@ -108,6 +133,8 @@ const ChatPage = () => {
       setMessages(getChatMessages(chatId, []));
     }
     initialHandled.current = false;
+    shouldAutoScrollRef.current = true;
+    setShowScrollToLatest(false);
   }, [chatId, isFreshChat]);
 
   useEffect(() => {
@@ -127,6 +154,9 @@ const ChatPage = () => {
       }
       if (profileRef.current && !profileRef.current.contains(event.target)) {
         setShowProfileMenu(false);
+      }
+      if (mobileActionsRef.current && !mobileActionsRef.current.contains(event.target)) {
+        setShowMobileActions(false);
       }
       if (showUpgradeModal) {
         const modal = document.getElementById('upgrade-modal');
@@ -221,12 +251,12 @@ const ChatPage = () => {
         mobileOpen={mobileSidebarOpen}
         onMobileToggle={setMobileSidebarOpen}
         showMobileToggle={false}
-        showDesktopToggle={false}
+        showDesktopToggle={!sidebarCollapsed}
       />
 
-      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+      <div className="relative flex-1 min-h-0 flex flex-col overflow-hidden">
         <header className="z-20 flex flex-shrink-0 items-center justify-between border-b border-[#2a2a2e] bg-[#1e1e22]/95 px-4 py-2.5 backdrop-blur md:px-6">
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5 min-w-0">
             <button
               type="button"
               onClick={() => {
@@ -236,28 +266,72 @@ const ChatPage = () => {
                   setSidebarCollapsed((current) => !current);
                 }
               }}
-              className="inline-flex items-center justify-center p-0 text-gray-400 transition-colors hover:text-white"
+              className={`inline-flex items-center justify-center pr-1 text-gray-400 transition-colors hover:text-white ${sidebarCollapsed ? 'lg:inline-flex' : 'lg:hidden'}`}
               aria-label="Toggle sidebar"
             >
               <PanelLeftOpen size={16} />
             </button>
-            <span className="text-white text-sm font-medium">Chat</span>
+            <span className="truncate text-white text-sm font-medium">Chat</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="hidden sm:flex items-center gap-2 rounded-full border border-[#2f2f34] bg-[#232327] px-3 py-1.5 text-xs text-gray-300">
-              <CreditCard size={13} className="text-gray-400" />
-              <span>{currentCredits} credits</span>
+            <div className="relative sm:hidden" ref={mobileActionsRef}>
+              <button
+                type="button"
+                onClick={() => setShowMobileActions((current) => !current)}
+                className="inline-flex items-center justify-center p-0 text-gray-400 transition-colors hover:text-white sm:hidden"
+                aria-label="Open actions"
+              >
+                <MoreHorizontal size={16} />
+              </button>
+              {showMobileActions && (
+                <div className="absolute right-0 top-full z-50 mt-2 w-48 overflow-hidden rounded-md border border-[#303036] bg-[#222226] shadow-[0_20px_50px_rgba(0,0,0,0.35)]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowMobileActions(false);
+                      setShowUpgradeModal(true);
+                    }}
+                    className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-gray-300 transition-colors hover:bg-white/5 hover:text-white"
+                  >
+                    <CreditCard size={14} />
+                    Upgrade
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowMobileActions(false);
+                      setShowNotifications(true);
+                    }}
+                    className="flex w-full items-center gap-2 border-t border-white/10 px-3 py-2.5 text-left text-sm text-gray-300 transition-colors hover:bg-white/5 hover:text-white"
+                  >
+                    <Bell size={14} />
+                    Notifications
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowMobileActions(false);
+                      setShowProfileMenu(true);
+                    }}
+                    className="flex w-full items-center gap-2 border-t border-white/10 px-3 py-2.5 text-left text-sm text-gray-300 transition-colors hover:bg-white/5 hover:text-white"
+                  >
+                    <UserCircle2 size={14} />
+                    Profile
+                  </button>
+                </div>
+              )}
             </div>
 
             <button
               type="button"
               onClick={() => setShowUpgradeModal(true)}
-              className="hidden sm:inline-flex items-center gap-1 rounded-full border border-[#3a3a40] bg-[#2a2a2e] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#333338]"
+              className="hidden sm:flex items-center gap-2 rounded-[10px] border border-gray-500/20 bg-transparent px-2.5 py-1.5 text-[11px] text-gray-300 transition-colors hover:bg-white/[0.03]"
             >
-              <span className="inline-flex items-center rounded-full bg-white/10 px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-gray-200">
-                Free
+              <span className="text-gray-400/90">Credits left</span>
+              <span className="font-medium text-white">{currentCredits}</span>
+              <span className="rounded-[10px] bg-sky-400/10 px-2 py-0.5 text-[10px] font-medium text-sky-300">
+                Upgrade
               </span>
-              <span>Upgrade</span>
             </button>
 
             <div className="relative" ref={notificationsRef}>
@@ -311,13 +385,10 @@ const ChatPage = () => {
               <button
                 type="button"
                 onClick={() => setShowProfileMenu((current) => !current)}
-                className="flex items-center gap-2 rounded-md border border-[#2f2f34] bg-[#232327] px-2.5 py-1.5 text-sm text-white transition-colors hover:bg-[#2a2a2e]"
+                className="inline-flex items-center justify-center p-0 text-gray-400 transition-colors hover:text-white"
+                aria-label="Open profile menu"
               >
-                <UserCircle2 size={17} className="text-gray-300" />
-                <ChevronDown
-                  size={13}
-                  className={`text-gray-500 transition-transform duration-200 ${showProfileMenu ? 'rotate-180' : ''}`}
-                />
+                <UserCircle2 size={17} />
               </button>
 
               {showProfileMenu && (
@@ -349,16 +420,20 @@ const ChatPage = () => {
           </div>
         </header>
 
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 md:px-8 md:py-6">
-          <div className={`mx-auto ${messages.length ? 'max-w-3xl space-y-6' : 'flex min-h-[calc(100dvh-220px)] max-w-3xl items-center justify-center'}`}>
+        <div
+          ref={scrollContainerRef}
+          onScroll={updateScrollState}
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain scroll-smooth px-4 py-4 md:px-8 md:py-6"
+        >
+          <div className={`mx-auto ${messages.length ? 'max-w-3xl space-y-4 md:space-y-6' : 'flex min-h-[calc(100dvh-220px)] max-w-3xl items-center justify-center'}`}>
             {!messages.length && !isTyping && (
               <div className="w-full max-w-2xl text-center">
-                <h2 className="text-3xl text-white sm:text-4xl sm:whitespace-nowrap">
+                <h2 className="text-3xl text-white sm:text-4xl sm:whitespace-nowrap leading-tight">
                   <span className="font-sans font-medium not-italic">Your</span>{' '}
                   <span className="font-serif italic">context-ready</span>{' '}
                   <span className="font-sans font-medium not-italic">assistant</span>
                 </h2>
-                <p className="mt-3 text-sm leading-6 text-gray-500 sm:text-[15px]">
+                <p className="mt-1.5 text-sm leading-6 text-gray-500 sm:mt-2 sm:text-[15px]">
                   Ask, attach files, and keep founder context in one place.
                 </p>
                 <div className="mt-8 max-w-2xl mx-auto">
@@ -373,7 +448,11 @@ const ChatPage = () => {
             {messages.length > 0 && (
               <>
                 {messages.map((msg, idx) => (
-                  <div key={msg.id} className="animate-msgIn" style={{ animationDelay: `${Math.min(idx * 30, 200)}ms` }}>
+                  <div
+                    key={msg.id}
+                    className={`animate-msgIn ${idx > 0 && messages[idx - 1]?.role === msg.role ? 'mt-2 md:mt-3' : 'mt-4 md:mt-5'}`}
+                    style={{ animationDelay: `${Math.min(idx * 30, 200)}ms` }}
+                  >
                     {msg.role === 'assistant' ? (
                       <div className="flex items-start gap-3">
                         <div className="flex-1">
@@ -388,8 +467,10 @@ const ChatPage = () => {
                       </div>
                     ) : (
                       <div className="flex justify-end">
-                        <div className="bg-[#3a3a3e] text-white text-sm px-4 py-2.5 rounded-2xl rounded-br-md max-w-md shadow-sm">
-                          {msg.content}
+                        <div className="max-w-md">
+                          <div className="bg-[#3a3a3e] text-white text-sm px-4 py-2.5 rounded-2xl rounded-br-md shadow-sm">
+                            {msg.content}
+                          </div>
                         </div>
                       </div>
                     )}
@@ -404,7 +485,22 @@ const ChatPage = () => {
 
         {messages.length > 0 && (
           <div className="z-20 flex-shrink-0 border-t border-[#2a2a2e] bg-[#1e1e22]/95 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] pt-3 backdrop-blur md:px-8 md:pb-4">
-            <div className="max-w-3xl mx-auto">
+            <div className="relative mx-auto max-w-3xl">
+              {showScrollToLatest && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    scrollToBottom();
+                    shouldAutoScrollRef.current = true;
+                    setShowScrollToLatest(false);
+                  }}
+                  className="absolute -top-11 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#2f2f34] bg-[#232327]/95 px-3 py-1.5 text-xs text-gray-300 shadow-lg shadow-black/20 backdrop-blur transition-colors hover:bg-[#2a2a2e] hover:text-white"
+                  aria-label="Scroll to latest"
+                >
+                  <ChevronDown size={14} />
+                  <span>Latest</span>
+                </button>
+              )}
               <ChatInput
                 placeholder="Send message to Manus"
                 onSend={handleSend}
@@ -450,12 +546,12 @@ const ChatPage = () => {
                     <div className="flex items-center justify-between">
                       <div className="text-sm font-semibold text-white">{plan.name}</div>
                       {plan.name === 'Free' && (
-                        <span className="rounded-sm bg-white/10 px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-gray-300">
+                        <span className="rounded-sm bg-white/5 px-1.5 py-0.5 text-[9px] uppercase tracking-[0.12em] text-gray-300">
                           Free
                         </span>
                       )}
                       {plan.name === 'Pro' && (
-                        <span className="rounded-sm bg-emerald-400/15 px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-emerald-300">
+                        <span className="rounded-sm bg-emerald-400/10 px-1.5 py-0.5 text-[9px] uppercase tracking-[0.12em] text-emerald-300">
                           Popular
                         </span>
                       )}

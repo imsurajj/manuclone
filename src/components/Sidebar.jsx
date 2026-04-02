@@ -156,15 +156,15 @@ const Sidebar = ({
 
   const SidebarContent = () => (
     <div className="flex flex-col h-full">
-      <div className="flex items-center justify-between px-3 py-3">
-        <div className="flex items-center gap-0.5 cursor-pointer" onClick={() => navigate('/app')}>
-          <ManusLogo size={20} color="white" />
-          {!collapsed && <ManusWordmark height={20} color="white" />}
+      <div className="flex items-center justify-between px-2.5 py-2.5 min-h-[56px]">
+        <div className="flex items-center gap-1 cursor-pointer leading-none" onClick={() => navigate('/app')}>
+          <ManusLogo size={22} color="white" />
+          {!collapsed && <ManusWordmark height={22} color="white" />}
         </div>
         {showDesktopToggle && (
           <button
             onClick={onToggle}
-            className="text-gray-500 hover:text-white transition-colors hidden lg:block p-1 rounded hover:bg-[#2a2a2e]"
+            className="hidden lg:inline-flex items-center justify-center p-0 text-gray-500 transition-colors hover:text-white"
           >
             {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
           </button>
