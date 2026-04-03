@@ -65,7 +65,7 @@ const LandingPage = () => {
           <div className="flex flex-col gap-1 w-full">
             <ChatInput
               placeholder="Assign a task or ask anything"
-              onSend={() => navigate('/login')}
+              onSend={() => navigate('/app')}
               theme="light"
             />
           </div>
@@ -75,7 +75,7 @@ const LandingPage = () => {
               {quickActions.map((action, idx) => (
                 <button
                   key={idx}
-                  onClick={() => navigate('/login')}
+                  onClick={() => navigate('/app')}
                   className="h-10 px-3.5 py-1.5 rounded-full border border-[#e0e0e0] flex justify-center items-center gap-2 hover:bg-white/60 transition-colors flex-shrink-0"
                 >
                   {action.icon && (

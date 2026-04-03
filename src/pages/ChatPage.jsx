@@ -9,7 +9,6 @@ import {
   MoreHorizontal,
   ChevronDown,
   CreditCard,
-  ArrowUpRight,
   FileText,
   LogOut,
   PanelLeftOpen,
@@ -45,7 +44,6 @@ const ChatPage = () => {
   const [isTyping, setIsTyping] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
-  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [showMobileActions, setShowMobileActions] = useState(false);
   const [showScrollToLatest, setShowScrollToLatest] = useState(false);
@@ -58,29 +56,6 @@ const ChatPage = () => {
   const greetedChatIdsRef = useRef(new Set());
   const shouldAutoScrollRef = useRef(true);
   const currentCredits = 300;
-  const upgradePlans = [
-    {
-      name: 'Free',
-      price: '$0',
-      detail: 'For solo testing and lightweight usage.',
-      cta: 'Free plan',
-      highlights: ['300 daily credits', 'Basic chat and uploads', 'Saved chat history']
-    },
-    {
-      name: 'Pro',
-      price: '$24',
-      detail: 'For founders who want stronger context and speed.',
-      cta: 'Pro plan',
-      highlights: ['More credits', 'Longer memory', 'Priority responses']
-    },
-    {
-      name: 'Team',
-      price: '$79',
-      detail: 'For shared founder and team workflows.',
-      cta: 'Team plan',
-      highlights: ['Shared workspaces', 'Admin controls', 'Team context']
-    }
-  ];
   const notifications = [
     {
       title: 'Workflow ready',
@@ -158,17 +133,11 @@ const ChatPage = () => {
       if (mobileActionsRef.current && !mobileActionsRef.current.contains(event.target)) {
         setShowMobileActions(false);
       }
-      if (showUpgradeModal) {
-        const modal = document.getElementById('upgrade-modal');
-        if (modal && !modal.contains(event.target)) {
-          setShowUpgradeModal(false);
-        }
-      }
     };
 
     document.addEventListener('mousedown', handleOutsideClick);
     return () => document.removeEventListener('mousedown', handleOutsideClick);
-  }, [showUpgradeModal]);
+  }, []);
 
   const mockResponses = [
     "I'm working on that for you. Let me look into it!",
@@ -289,7 +258,7 @@ const ChatPage = () => {
                     type="button"
                     onClick={() => {
                       setShowMobileActions(false);
-                      setShowUpgradeModal(true);
+                      navigate('/app/settings?tab=billing');
                     }}
                     className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-gray-300 transition-colors hover:bg-white/5 hover:text-white"
                   >
@@ -324,7 +293,7 @@ const ChatPage = () => {
 
             <button
               type="button"
-              onClick={() => setShowUpgradeModal(true)}
+              onClick={() => navigate('/app/settings?tab=billing')}
               className="hidden sm:flex items-center gap-2 rounded-[10px] border border-gray-500/20 bg-transparent px-2.5 py-1.5 text-[11px] text-gray-300 transition-colors hover:bg-white/[0.03]"
             >
               <span className="text-gray-400/90">Credits left</span>
@@ -395,6 +364,10 @@ const ChatPage = () => {
                 <div className="absolute right-0 top-full z-50 mt-2 w-48 overflow-hidden rounded-md border border-[#303036] bg-[#222226] shadow-[0_20px_50px_rgba(0,0,0,0.35)]">
                   <button
                     type="button"
+                    onClick={() => {
+                      setShowProfileMenu(false);
+                      navigate('/app/settings');
+                    }}
                     className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-gray-300 transition-colors hover:bg-white/5 hover:text-white"
                   >
                     <Settings size={14} />
@@ -511,80 +484,6 @@ const ChatPage = () => {
         )}
 
       </div>
-
-      {showUpgradeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 px-4 backdrop-blur-sm">
-          <div
-            id="upgrade-modal"
-            className="w-full max-w-2xl overflow-hidden rounded-md border border-[#34343a] bg-[#202025] shadow-[0_30px_90px_rgba(0,0,0,0.5)]"
-          >
-            <div className="flex items-start justify-between border-b border-white/10 px-5 py-4">
-              <div>
-                <div className="text-[11px] uppercase tracking-[0.16em] text-gray-500">Upgrade</div>
-                <h3 className="mt-1 text-lg font-semibold text-white">Choose a plan</h3>
-                <p className="mt-1 text-sm text-gray-500">Unlock more credits, memory, and connected context.</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowUpgradeModal(false)}
-                className="rounded-md p-2 text-gray-500 transition-colors hover:bg-white/5 hover:text-white"
-              >
-                <X size={16} />
-              </button>
-            </div>
-
-            <div className="p-5">
-              <div className="mb-4 text-sm leading-6 text-gray-500">
-                Pick the tier that matches how much context, speed, and team control you need.
-              </div>
-              <div className="grid gap-0 border-y border-white/10 md:grid-cols-3">
-                {upgradePlans.map((plan, index) => (
-                  <div
-                    key={plan.name}
-                    className={`px-4 py-5 ${index > 0 ? 'border-t border-white/10 md:border-t-0 md:border-l' : ''} ${plan.name === 'Pro' ? 'bg-white/[0.03]' : 'bg-transparent'}`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="text-sm font-semibold text-white">{plan.name}</div>
-                      {plan.name === 'Free' && (
-                        <span className="rounded-sm bg-white/5 px-1.5 py-0.5 text-[9px] uppercase tracking-[0.12em] text-gray-300">
-                          Free
-                        </span>
-                      )}
-                      {plan.name === 'Pro' && (
-                        <span className="rounded-sm bg-emerald-400/10 px-1.5 py-0.5 text-[9px] uppercase tracking-[0.12em] text-emerald-300">
-                          Popular
-                        </span>
-                      )}
-                    </div>
-                    <div className="mt-3 text-3xl font-semibold text-white">{plan.price}</div>
-                    <div className="mt-1 text-sm leading-6 text-gray-500">{plan.detail}</div>
-                    <div className="mt-4 space-y-2">
-                      {plan.highlights.map((item) => (
-                        <div key={item} className="flex items-center gap-2 text-xs text-gray-400">
-                          <span className="h-1.5 w-1.5 rounded-full bg-white/25" />
-                          <span>{item}</span>
-                        </div>
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (plan.name === 'Pro') {
-                          navigate('/pricing');
-                        }
-                      }}
-                      className={`mt-4 inline-flex w-full items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors ${plan.name === 'Pro' ? 'bg-white text-black hover:bg-gray-200' : 'bg-[#2a2a2e] text-gray-300 hover:bg-[#34343a]'}`}
-                    >
-                      {plan.cta}
-                      {plan.name === 'Pro' && <ArrowUpRight size={14} />}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

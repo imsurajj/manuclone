@@ -347,13 +347,21 @@ const Sidebar = ({
               </div>
             </div>
 
-            <button className="group mt-3 inline-flex items-center gap-1 text-[12px] font-medium text-white transition-colors hover:text-[#dbe5ff]">
+            <button
+              type="button"
+              onClick={() => navigate('/app/settings?tab=billing')}
+              className="group mt-3 inline-flex items-center gap-1 text-[12px] font-medium text-white transition-colors hover:text-[#dbe5ff]"
+            >
               <span>See plans</span>
               <ArrowUpRight size={12} className="transition-transform duration-200 group-hover:rotate-45" />
             </button>
           </div>
         ) : collapsed && !upgradeDismissed ? (
-          <button className="w-full flex items-center justify-center p-2 rounded-lg hover:bg-[#2a2a2e] transition-colors">
+          <button
+            type="button"
+            onClick={() => navigate('/app/settings?tab=billing')}
+            className="w-full flex items-center justify-center p-2 rounded-lg hover:bg-[#2a2a2e] transition-colors"
+          >
             <Zap size={16} className="text-purple-400" />
           </button>
         ) : null}

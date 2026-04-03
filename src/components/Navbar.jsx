@@ -178,16 +178,16 @@ const Navbar = () => {
 
           <div className="flex items-center gap-2">
             <button
-              onClick={() => navigate('/login')}
+              onClick={() => navigate('/app')}
               className="h-8 min-w-[64px] px-2 rounded-lg text-sm font-medium bg-[#1a1a1a] text-white transition-opacity hover:opacity-90"
             >
-              Sign in
+              Open app
             </button>
             <button
-              onClick={() => navigate('/login')}
+              onClick={() => navigate('/app')}
               className="h-8 min-w-[64px] px-2 rounded-lg border border-[#d0d0d0] bg-transparent text-sm font-medium text-[#1a1a1a] transition-colors hover:bg-black/5"
             >
-              Sign up
+              Start now
             </button>
           </div>
         </div>
@@ -199,10 +199,10 @@ const Navbar = () => {
           </a>
           <div className="flex items-center gap-3">
             <button
-              onClick={() => navigate('/login')}
+              onClick={() => navigate('/app')}
               className="h-8 rounded-lg bg-[#1a1a1a] px-3 text-sm font-medium text-white transition-opacity hover:opacity-90"
             >
-              Get Started
+              Open app
             </button>
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}

@@ -44,31 +44,6 @@
     animation: typingBounce 1.2s infinite ease-in-out;
 }
 
-/* Dot grid background for login */
-.dot-grid-bg {
-    background-image:
-        radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.05) 1px, transparent 0);
-    background-size: 28px 28px;
-}
-
-/* Dot hover glow effect */
-.dot-hover-glow {
-    background: radial-gradient(
-        circle,
-        rgba(255, 255, 255, 0.04) 0%,
-        rgba(255, 255, 255, 0.015) 40%,
-        transparent 70%
-    );
-    border-radius: 50%;
-    transition: opacity 0.3s ease;
-    animation: pulseGlow 2s ease-in-out infinite;
-}
-
-@keyframes pulseGlow {
-    0%, 100% { opacity: 0.6; transform: scale(1); }
-    50% { opacity: 1; transform: scale(1.05); }
-}
-
 /* Custom scrollbar for dark theme */
 ::-webkit-scrollbar {
     width: 6px;

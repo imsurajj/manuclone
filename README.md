@@ -8,12 +8,10 @@ Noctra is a dark, chat-first SaaS prototype for founders. The app is designed ar
 - Mobile-friendly layout with a fixed header, sticky composer, and sidebar navigation.
 - Simple branding with a shared SVG logo and favicon.
 - Notification, profile, and upgrade controls in the top navigation.
-- Auth page with a centered login flow and minimal visual noise.
 
 ## Current Pages
 
 - `/` Landing page
-- `/login` Auth page
 - `/pricing` Pricing page
 - `/features` Features page
 - `/memory` Public memory page
@@ -27,7 +25,6 @@ Noctra is a dark, chat-first SaaS prototype for founders. The app is designed ar
 - `src/pages/ChatPage.jsx` contains the main chat shell, top navigation, notifications, profile menu, and upgrade modal.
 - `src/components/Sidebar.jsx` handles the app sidebar, chat history, and sidebar navigation.
 - `src/components/ChatInput.jsx` contains the reusable composer used in the chat experience.
-- `src/pages/LoginPage.jsx` contains the centered auth screen.
 - `src/pages/PricingPage.jsx` contains the pricing comparison view.
 
 ## Planned Context System
